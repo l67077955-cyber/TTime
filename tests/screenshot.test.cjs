@@ -177,3 +177,48 @@ test('does not reuse a previous crop when a drag returns to zero width', async (
   app.move('mouseup', 10, 20)
   assert.equal(app.invocations.filter(([name]) => name === 'screenshot-end-event').length, 0)
 })
+
+test('property: every in-bounds drag preserves the selected physical pixels', async () => {
+  let state = 0x50495845
+  const next = () => {
+    state = (state * 1664525 + 1013904223) >>> 0
+    return state / 0x100000000
+  }
+  for (let example = 0; example < 200; example++) {
+    const viewportWidth = 20 + Math.floor(next() * 30)
+    const viewportHeight = 20 + Math.floor(next() * 30)
+    const imageWidth = viewportWidth + Math.floor(next() * viewportWidth * 2)
+    const imageHeight = viewportHeight + Math.floor(next() * viewportHeight * 2)
+    const x1 = Math.floor(next() * (viewportWidth - 1))
+    const y1 = Math.floor(next() * (viewportHeight - 1))
+    const x2 = x1 + 1 + Math.floor(next() * (viewportWidth - x1 - 1))
+    const y2 = y1 + 1 + Math.floor(next() * (viewportHeight - y1 - 1))
+    const reverse = next() < 0.5
+    const app = setup({ imageWidth, imageHeight, viewportWidth, viewportHeight })
+    await Promise.resolve()
+    app.drag(...(reverse ? [x2, y2, x1, y1] : [x1, y1, x2, y2]))
+    const invocation = app.invocations.find(([name]) => name === 'screenshot-end-event')
+    assert.ok(invocation, `generated example ${example}`)
+    const image = JSON.parse(invocation[1])
+    const left = Math.round((x1 * imageWidth) / viewportWidth)
+    const top = Math.round((y1 * imageHeight) / viewportHeight)
+    const right = Math.round((x2 * imageWidth) / viewportWidth)
+    const bottom = Math.round((y2 * imageHeight) / viewportHeight)
+    const caseLabel = JSON.stringify({
+      example,
+      viewportWidth,
+      viewportHeight,
+      imageWidth,
+      imageHeight,
+      x1,
+      y1,
+      x2,
+      y2,
+      reverse
+    })
+    assert.equal(image.width, right - left, `width for ${caseLabel}`)
+    assert.equal(image.height, bottom - top, `height for ${caseLabel}`)
+    assert.deepEqual(image.pixels.slice(0, 4), app.pixel(left, top))
+    assert.deepEqual(image.pixels.slice(-4), app.pixel(right - 1, bottom - 1))
+  }
+})

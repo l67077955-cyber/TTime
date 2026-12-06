@@ -235,17 +235,19 @@ class Draw {
       return
     }
     // 背景图铺满窗口，按实际图像与窗口尺寸分别换算横纵坐标。
-    const scaleX = this.$bgCanvasTemp.width / window.innerWidth
-    const scaleY = this.$bgCanvasTemp.height / window.innerHeight
-    const left = Math.max(0, Math.min(this.$bgCanvasTemp.width, Math.round(selectX * scaleX)))
-    const top = Math.max(0, Math.min(this.$bgCanvasTemp.height, Math.round(selectY * scaleY)))
+    const toImageX = (logicalX: number): number =>
+      Math.round((logicalX * this.$bgCanvasTemp!.width) / window.innerWidth)
+    const toImageY = (logicalY: number): number =>
+      Math.round((logicalY * this.$bgCanvasTemp!.height) / window.innerHeight)
+    const left = Math.max(0, Math.min(this.$bgCanvasTemp.width, toImageX(selectX)))
+    const top = Math.max(0, Math.min(this.$bgCanvasTemp.height, toImageY(selectY)))
     const right = Math.max(
       0,
-      Math.min(this.$bgCanvasTemp.width, Math.round((selectX + selectWidth) * scaleX))
+      Math.min(this.$bgCanvasTemp.width, toImageX(selectX + selectWidth))
     )
     const bottom = Math.max(
       0,
-      Math.min(this.$bgCanvasTemp.height, Math.round((selectY + selectHeight) * scaleY))
+      Math.min(this.$bgCanvasTemp.height, toImageY(selectY + selectHeight))
     )
     if (right <= left || bottom <= top) {
       this.selectRectMeta.RGBAData = null
