@@ -22,7 +22,7 @@
                 >
                   <div class='left'>
                     <img class='translate-service-logo' :src='element.serviceInfo.logo' />
-                    <span class='translate-service-name'>{{ element.serviceInfo.name }}</span>
+                    <span class='translate-service-name' :title='element.serviceInfo.name'>{{ element.serviceInfo.name }}</span>
                   </div>
                   <div class='right'>
                     <el-switch
@@ -66,7 +66,7 @@
 
       </div>
     </div>
-    <div class='translate-service-set-block'>
+    <div :key='ocrServiceThis.id' class='translate-service-set-block'>
       <div class='translate-service-set'>
         <el-form v-if='!ocrServiceThis.isBuiltIn' label-width='80px' label-position='left'>
           <el-form-item v-if='ocrServiceThis.type === OcrServiceEnum.VOLCANO' label='类型'>
@@ -495,105 +495,5 @@ const ocrSpaceModelUpdate = (): void => {
 <style lang='scss' scoped>
 @import '../../../../css/set';
 
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.translate-service-layer {
-  display: flex;
-  max-height: 500px;
-  min-height: 500px;
-
-  .translate-service-div-block {
-    .translate-service-edit {
-      display: flex;
-      align-items: center;
-      margin-top: -6px;
-
-      .translate-service-edit-button {
-        margin-right: 10px;
-      }
-    }
-
-    .translate-service-list-block {
-      height: 460px;
-      background: var(--ttime-translate-service-color-background);
-      margin-top: 10px;
-      border-radius: 8px;
-      padding: 0;
-
-      .translate-service-block {
-        width: 210px;
-        height: 60px;
-        margin: 7px 10px;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-
-        .translate-service-expansion-block {
-          display: flex;
-          justify-content: space-between;
-        }
-
-        &:hover.translate-service-block:not(.active) {
-          background: var(--ttime-translate-service-block-hover-background);
-        }
-
-        &.active {
-          background: var(--ttime-translate-service-block-active-background);
-        }
-
-        .left {
-          display: flex;
-          align-items: center;
-          justify-content: space-around;
-
-          .translate-service-logo {
-            width: 32px;
-            border-radius: 8px;
-          }
-
-          .translate-service-name {
-            max-width: 110px;
-            font-size: 13px;
-            padding-left: 5px;
-            overflow: hidden;
-            -webkit-line-clamp: 1;
-            display: -webkit-box;
-            -webkit-box-orient: vertical;
-          }
-        }
-
-        .right {
-        }
-      }
-    }
-  }
-
-  .translate-service-set-block {
-    width: 360px;
-    height: 460px;
-    margin-left: 10px;
-    background: var(--ttime-translate-service-color-background);
-    margin-top: 10px;
-    border-radius: 8px;
-
-    .translate-service-set {
-      padding: 30px 20px 20px 20px;
-
-      .translate-service-set-fun {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-
-        .translate-service-use-text {
-          font-size: 14px;
-          padding-right: 10px;
-        }
-      }
-    }
-  }
-}
+@import '../../../../css/service-panel';
 </style>

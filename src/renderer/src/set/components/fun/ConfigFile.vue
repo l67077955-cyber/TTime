@@ -21,6 +21,7 @@
         <el-form-item class="none-select" label="配置文件路径">
           <el-input
             v-model="configPath"
+            :title="configPath"
             class="path-input"
             type="text"
             placeholder="请选择配置文件路径"
@@ -39,6 +40,7 @@
         <el-form-item class="none-select" label="翻译记录路径">
           <el-input
             v-model="historyRecordPath"
+            :title="historyRecordPath"
             class="path-input"
             type="text"
             placeholder="请选择翻译记录路径"
@@ -61,9 +63,10 @@
         <el-form-item class="none-select" label="插件路径">
           <el-input
             v-model="userPluginsPath"
+            :title="userPluginsPath"
             class="path-input"
             type="text"
-            placeholder="请选择翻译记录路径"
+            placeholder="请选择插件路径"
             spellcheck="false"
             disabled
           />
@@ -125,7 +128,7 @@ window.api.openDirectoryDialogCallback((storeConfigFunType, storeType, directory
 @import '../../../css/set.scss';
 
 .path-input {
-  width: 90%;
+  width: 100%;
 }
 
 .form-switch-span {

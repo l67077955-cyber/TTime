@@ -1,0 +1,114 @@
+.translate-service-layer {
+  display: grid;
+  grid-template-columns: clamp(166px, 25vw, 214px) minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+  height: max(300px, calc(100vh - 126px));
+}
+
+.translate-service-div-block {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 8px;
+  min-height: 0;
+}
+
+.translate-service-edit, .translate-service-set-fun {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.translate-service-set-fun {
+  justify-content: space-between;
+}
+
+.translate-service-list-block, .translate-service-set-block {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 8px;
+  background: var(--ttime-translate-service-color-background);
+}
+
+.translate-service-list-block li {
+  margin: 6px 8px;
+  border-radius: 6px;
+
+  &:hover {
+    background: var(--ttime-translate-service-block-hover-background);
+  }
+
+  &.active {
+    background: var(--ttime-translate-service-block-active-background);
+    box-shadow: inset 3px 0 var(--el-color-primary);
+  }
+}
+
+.translate-service-expansion-block, .left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+}
+
+.translate-service-expansion-block {
+  justify-content: space-between;
+  padding: 9px 10px;
+}
+
+.translate-service-logo {
+  width: 26px;
+  flex: none;
+  border-radius: 6px;
+}
+
+.translate-service-name {
+  font-size: 13px;
+  color: var(--ttime-text-color);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.translate-service-set-block {
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--ttime-translate-border-color);
+    border-radius: 3px;
+  }
+}
+
+.translate-service-set {
+  padding: 16px;
+  overflow-wrap: anywhere;
+
+  :deep(.el-select), :deep(.el-autocomplete) {
+    width: 100%;
+    min-width: 0;
+  }
+
+  :deep(.el-textarea__inner) {
+    resize: vertical;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 760px) {
+  .translate-service-layer {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .translate-service-list-block {
+    height: 120px;
+  }
+}

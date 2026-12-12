@@ -86,9 +86,6 @@ const save = () => {
 @import '../../../css/set.scss';
 
 .network-layer {
-  display: flex;
-  max-height: 500px;
-  min-height: 500px;
 
   .form-switch-button-span {
     margin-left: 15px;

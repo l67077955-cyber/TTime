@@ -25,7 +25,7 @@
                 >
                   <a class="translate-service-block none-select translate-service-expansion-block">
                     <div class="left">
-                      <span class="translate-service-name none-select">
+                      <span class="translate-service-name none-select" :title="element.translateContent">
                         {{ element.translateContent }}
                       </span>
                     </div>
@@ -162,6 +162,7 @@ const deleteTranslateHistory = (): void => {
 }
 
 .translate-history {
+  --history-height: max(240px, calc(100vh - 140px));
   display: flex;
   flex-direction: column;
 
@@ -170,9 +171,8 @@ const deleteTranslateHistory = (): void => {
   }
 
   .translate-service-layer {
-    display: flex;
-    max-height: 500px;
-    min-height: 500px;
+    display: grid;
+    grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
 
     .translate-service-div-block {
       .translate-service-edit {
@@ -186,7 +186,7 @@ const deleteTranslateHistory = (): void => {
       }
 
       .translate-service-list-block {
-        height: 460px;
+        height: var(--history-height);
         overflow: auto;
         background: var(--ttime-translate-service-color-background);
         margin-top: 0;
@@ -194,7 +194,7 @@ const deleteTranslateHistory = (): void => {
         padding: 0;
 
         .translate-service-block {
-          width: 186px;
+          min-width: 0;
           height: 39px;
           margin: 7px 10px;
           border-radius: 8px;
@@ -203,6 +203,7 @@ const deleteTranslateHistory = (): void => {
           justify-content: space-around;
 
           .translate-service-expansion-block {
+            flex: 1;
             display: flex;
             justify-content: space-between;
           }
@@ -216,6 +217,7 @@ const deleteTranslateHistory = (): void => {
           }
 
           .left {
+            min-width: 0;
             display: flex;
             align-items: center;
             justify-content: space-around;
@@ -226,13 +228,11 @@ const deleteTranslateHistory = (): void => {
             }
 
             .translate-service-name {
-              max-width: 161px;
+              white-space: nowrap;
+              text-overflow: ellipsis;
               font-size: 13px;
               padding-left: 5px;
               overflow: hidden;
-              -webkit-line-clamp: 1;
-              display: -webkit-box;
-              -webkit-box-orient: vertical;
             }
           }
         }

@@ -2,8 +2,8 @@
   <div class="block">
     <Header />
 
-    <el-container style="height: 554px">
-      <el-aside width="200px">
+    <el-container class="settings-body">
+      <el-aside width="clamp(142px, 20vw, 180px)">
         <el-scrollbar>
           <el-menu :default-active="menuIndex" @select="menuSelect">
             <el-menu-item index="basiInfo">
@@ -36,7 +36,7 @@
 
       <el-container>
         <el-main class="main">
-          <el-scrollbar>
+          <el-scrollbar ref="pageScroll">
             <basi-info v-if="menuIndex === 'basiInfo'" />
             <advanced-info v-else-if="menuIndex === 'advancedInfo'" />
             <shortcut-key v-else-if="menuIndex === 'shortcutKey'" />
@@ -63,9 +63,13 @@ import NetworkSet from './components/fun/NetworkSet.vue'
 import ConfigFile from './components/fun/ConfigFile.vue'
 import About from './components/fun/About.vue'
 
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import { initTheme } from '../utils/themeUtil'
 import { cacheDelete, cacheGet } from '../utils/cacheUtil'
 import { isNull } from '../../../common/utils/validate'
+
+initTheme()
+const pageScroll = ref()
 
 /**
  * 设置页面菜单索引
@@ -83,6 +87,7 @@ const getPageMenuIndex = (): string => {
  * 当前选择的菜单索引
  */
 const menuIndex = ref(getPageMenuIndex())
+watch(menuIndex, () => pageScroll.value?.setScrollTop(0))
 
 /**
  * 菜单选择事件
@@ -109,6 +114,11 @@ window.api.winShowEvent(() => {
 @import '../css/set.scss';
 
 .block {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100vh;
+  font-family: system-ui, sans-serif;
   margin-left: 10px;
   margin-right: 10px;
   border-radius: 8px;
@@ -116,13 +126,50 @@ window.api.winShowEvent(() => {
   box-shadow: 1px 1px 4px -1px var(--ttime-box-shadow-color);
   border: solid 1px var(--ttime-translate-border-color);
 
-  .menu-icon {
-    margin-right: 10px;
+  .settings-body {
+    min-height: 0;
+  }
+
+  .el-menu {
+    padding: 0 8px;
+    border: 0;
+  }
+
+  .el-menu-item {
+    height: 42px;
+    margin-bottom: 4px;
+    border-radius: 7px;
+    padding: 0 14px;
+
+    &.is-active {
+      color: var(--ttime-text-color);
+      font-weight: 600;
+      background: var(--ttime-translate-service-block-active-background);
+      box-shadow: inset 3px 0 var(--el-color-primary);
+    }
   }
 }
 
-// 设置宽度不完全百分百 否则内容会和滚动条重叠
-:deep(.el-scrollbar__wrap) {
-  width: 98%;
+.main {
+  min-width: 0;
+  border-left: 1px solid var(--ttime-translate-border-color);
+  padding-left: 16px;
+  margin-left: 0;
+  overflow-wrap: anywhere;
+}
+
+.main > .el-scrollbar > :deep(.el-scrollbar__wrap > .el-scrollbar__view) {
+  padding: 2px 12px 10px 0;
+}
+
+:deep(.el-form-item__content) {
+  min-width: 0;
+  row-gap: 5px;
+}
+
+:deep(.form-switch-span) {
+  line-height: 1.6;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 </style>

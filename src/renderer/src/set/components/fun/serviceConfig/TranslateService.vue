@@ -23,7 +23,7 @@
                       class='translate-service-logo none-select'
                       :src='element.serviceInfo.logo'
                     />
-                    <span class='translate-service-name none-select'>{{
+                    <span class='translate-service-name none-select' :title='element.serviceName'>{{
                         element.serviceName
                       }}</span>
                   </div>
@@ -69,7 +69,7 @@
 
       </div>
     </div>
-    <div class='translate-service-set-block'>
+    <div :key='translateServiceThis.id' class='translate-service-set-block'>
       <div class='translate-service-set'>
         <el-form v-if='!translateServiceThis.isBuiltIn' label-width='80px' label-position='left'>
           <el-form-item label='名称'>
@@ -83,37 +83,57 @@
 
           <el-form-item
             v-if='translateServiceThis.type === TranslateServiceEnum.OPEN_AI'
-            label='自定义功能'
+            class='action-section'
           >
-            <div style='width: 100%'>
-              <div v-for='action in translateServiceThis.customActions' :key='action.id'>
-                <span>{{ action.name }}</span>
-                <el-button text size='small' @click='customActionDraft = { ...action }'>编辑</el-button>
-                <el-button text size='small' @click='deleteCustomAction(action.id)'>删除</el-button>
+            <div class='action-editor'>
+              <div class='action-heading'>
+                <strong>自定义功能</strong>
+                <el-button v-if='!customActionDraft' plain size='small' @click='addCustomAction'>新增功能</el-button>
               </div>
-              <template v-if='customActionDraft'>
+              <span class='form-switch-span'>启用此翻译源后，功能会按以下顺序显示在翻译窗口右侧的结果菜单中。</span>
+              <div v-for='(action, index) in translateServiceThis.customActions' :key='action.id' class='action-row'>
+                <span :title='action.name'>{{ action.name }}</span>
+                <div class='action-buttons'>
+                  <button type='button' title='上移' :disabled='index === 0' @click='moveAction(index, -1)'>↑</button>
+                  <button type='button' title='下移' :disabled='index === translateServiceThis.customActions.length - 1' @click='moveAction(index, 1)'>↓</button>
+                  <el-button text size='small' :disabled='!!customActionDraft' @click='editAction(action)'>编辑</el-button>
+                  <el-button text size='small' :disabled='!!customActionDraft' @click='deleteCustomAction(action.id)'>删除</el-button>
+                </div>
+              </div>
+              <div v-if='customActionDraft' class='action-draft'>
                 <el-input
+                  ref='actionName'
                   v-model='customActionDraft.name'
                   placeholder='功能名称，例如：提取要点'
                   maxlength='40'
                 />
+                <label for='action-system'>系统提示词（可选）</label>
                 <el-input
+                  id='action-system'
+                  v-model='customActionDraft.systemPrompt'
+                  type='textarea'
+                  :autosize='{ minRows: 2, maxRows: 6 }'
+                  placeholder='例如：你是专业编辑。留空使用默认指令。'
+                  spellcheck='false'
+                />
+                <label for='action-prompt'>用户提示词</label>
+                <el-input
+                  id='action-prompt'
                   v-model='customActionDraft.prompt'
                   type='textarea'
-                  :autosize='{ minRows: 2, maxRows: 8 }'
+                  :autosize='{ minRows: 4, maxRows: 10 }'
                   placeholder='输入提示词'
                   spellcheck='false'
-                  style='margin-top: 5px'
                 />
-                <span class='form-switch-span'>
-                  支持 {{ '{' + '{from}' + '}' }}（源语言）和 {{ '{' + '{text}' + '}' }}（原文）。未填写原文变量时，原文会自动追加。
+                <span v-pre class='form-switch-span'>
+                  {{from}} 代表源语言，{{text}} 代表原文。用户提示词中未使用 {{text}} 时会自动追加原文。
                 </span>
-                <el-button plain size='small' @click='saveCustomAction'>保存功能</el-button>
-                <el-button text size='small' @click='customActionDraft = null'>取消</el-button>
-              </template>
-              <el-button v-else plain size='small' @click='addCustomAction'>新增功能</el-button>
+                <div>
+                  <el-button type='primary' size='small' @click='saveCustomAction'>保存功能</el-button>
+                  <el-button text size='small' @click='customActionDraft = null'>取消</el-button>
+                </div>
+              </div>
             </div>
-            <span class='form-switch-span'>启用此翻译源后，可在翻译窗口右侧的结果菜单选择自定义功能。</span>
           </el-form-item>
 
           <el-form-item
@@ -328,7 +348,7 @@
   </div>
 </template>
 <script setup lang='ts'>
-import { ref, watch } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import draggable from 'vuedraggable'
 import { Minus, Plus } from '@element-plus/icons-vue'
 
@@ -474,13 +494,26 @@ const translateServiceThis = ref()
 // 设置当前选中项默认为第一个翻译服务
 selectOneServiceThis()
 
+const actionName = ref()
 const customActionDraft = ref<OpenAICustomAction | null>(null)
 watch(() => translateServiceThis.value?.id, () => {
   customActionDraft.value = null
 })
 
+const editAction = (action: OpenAICustomAction): void => {
+  customActionDraft.value = { ...action }
+  nextTick(() => actionName.value?.focus())
+}
+
 const addCustomAction = (): void => {
-  customActionDraft.value = { id: random(), name: '', prompt: '' }
+  editAction({ id: random(), name: '', prompt: '' })
+}
+
+const moveAction = (index: number, offset: number): void => {
+  const actions: OpenAICustomAction[] = translateServiceThis.value.customActions
+  const [action] = actions.splice(index, 1)
+  actions.splice(index + offset, 0, action)
+  openAIAdvancedInfoChange()
 }
 
 const saveCustomAction = (): void => {
@@ -497,7 +530,7 @@ const saveCustomAction = (): void => {
     ElMessageExtend.warning('此功能名称已存在')
     return
   }
-  const action = { id: draft.id, name, prompt }
+  const action = { id: draft.id, name, prompt, systemPrompt: draft.systemPrompt?.trim() || undefined }
   translateServiceThis.value.customActions = actions.some(({ id }) => id === action.id)
     ? actions.map((previous) => (previous.id === action.id ? action : previous))
     : [...actions, action]
@@ -749,122 +782,76 @@ const serviceNameInput = (): void => {
 <style lang='scss' scoped>
 @import '../../../../css/set';
 
-.header {
+.action-section :deep(.el-form-item__content) {
+  margin-left: 0 !important;
+}
+
+.action-editor, .action-draft {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.action-editor {
+  padding: 12px;
+  box-sizing: border-box;
+  background: var(--ttime-color-background);
+  border-radius: 8px;
+}
+
+.action-heading, .action-row, .action-buttons {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
-.translate-service-layer {
+.action-row {
+  padding-top: 6px;
+  border-top: 1px solid var(--ttime-translate-border-color);
+
+  > span {
+    flex: 1 1 90px;
+    min-width: 0;
+  }
+}
+
+.action-buttons button {
+  margin: 0;
+}
+
+.action-buttons button[title] {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  padding: 4px 6px;
+
+  &:disabled {
+    opacity: .35;
+    cursor: default;
+  }
+}
+
+@import '../../../../css/service-panel';
+
+.translate-service-bing-msg-block {
   display: flex;
-  max-height: 500px;
-  min-height: 500px;
+  flex-direction: column;
+  font-size: 12px;
+  color: var(--ttime-tips-text-color);
 
-  .translate-service-div-block {
-    .translate-service-edit {
-      display: flex;
-      align-items: center;
-      margin-top: -6px;
-
-      .translate-service-edit-button {
-        margin-right: 10px;
-      }
-    }
-
-    .translate-service-list-block {
-      height: 460px;
-      background: var(--ttime-translate-service-color-background);
-      margin-top: 10px;
-      border-radius: 8px;
-      padding: 0;
-
-      .translate-service-block {
-        width: 210px;
-        height: 60px;
-        margin: 7px 10px;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: space-around;
-
-        .translate-service-expansion-block {
-          display: flex;
-          justify-content: space-between;
-        }
-
-        &:hover.translate-service-block:not(.active) {
-          background: var(--ttime-translate-service-block-hover-background);
-        }
-
-        &.active {
-          background: var(--ttime-translate-service-block-active-background);
-        }
-
-        .left {
-          display: flex;
-          align-items: center;
-          justify-content: space-around;
-
-          .translate-service-logo {
-            width: 32px;
-            border-radius: 8px;
-          }
-
-          .translate-service-name {
-            max-width: 110px;
-            font-size: 13px;
-            padding-left: 5px;
-            overflow: hidden;
-            -webkit-line-clamp: 1;
-            display: -webkit-box;
-            -webkit-box-orient: vertical;
-          }
-        }
-
-        .right {
-        }
-      }
-    }
+  .translate-service-bing-msg-title {
+    margin-top: 7px;
+    font-weight: 600;
   }
 
-  .translate-service-set-block {
-    width: 360px;
-    height: 460px;
-    margin-left: 10px;
-    background: var(--ttime-translate-service-color-background);
-    margin-top: 10px;
-    border-radius: 8px;
-
-    .translate-service-set {
-      padding: 30px 20px 20px 20px;
-
-      .translate-service-set-fun {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-
-        .translate-service-use-text {
-          font-size: 14px;
-          padding-right: 10px;
-        }
-      }
-
-      .translate-service-bing-msg-block {
-        display: flex;
-        flex-direction: column;
-        font-size: 12px;
-        color: var(--ttime-tips-text-color);
-
-        .translate-service-bing-msg-title {
-          margin-top: 7px;
-          font-weight: 600;
-        }
-
-        .translate-service-bing-msg {
-          margin: 7px 0 0 10px;
-        }
-      }
-    }
+  .translate-service-bing-msg {
+    margin: 7px 0 0 10px;
   }
 }
 </style>

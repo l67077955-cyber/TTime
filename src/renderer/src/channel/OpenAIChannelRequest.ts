@@ -238,7 +238,12 @@ class OpenAIChannelRequest {
         prompt += '\n\n' + info.translateContent
       }
       messages = [
-        { role: 'system', content: 'Follow the requested text operation and return its result.' },
+        {
+          role: 'system',
+          content: info.customActionSystemPrompt?.trim()
+            ? OpenAIChannelRequest.fillPromptVariables(info.customActionSystemPrompt, info)
+            : 'Follow the requested text operation and return its result.'
+        },
         { role: 'user', content: prompt }
       ]
     }

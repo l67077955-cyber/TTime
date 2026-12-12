@@ -23,7 +23,7 @@ const mock = createServer(async (request, response) => {
   for await (const chunk of request) raw += chunk
   const { messages, model } = JSON.parse(raw)
   const prompt = messages.map(({ content }) => content).join(' ')
-  requests.push({ model, prompt })
+  requests.push({ model, prompt, system: messages.find(message => message.role === 'system')?.content })
 
   if (prompt.includes('full response')) {
     response.writeHead(200, { 'Content-Type': 'application/json' })
@@ -213,6 +213,7 @@ async function verify(port, config, sockets) {
   assert.match(requests.at(-1).prompt, /edited text/)
   console.log('PASS  Input change clears results, stops older streams and retranslates')
 
+  const resultMenu = 'document.querySelector(".language-block-right")'
   await main('window.api.openSetPageEvent()')
   const settings = await connectPage(port, 'set.html', sockets)
   await waitFor('settings UI', () => settings('Boolean(document.querySelector(".el-menu-item"))'))
@@ -223,14 +224,23 @@ async function verify(port, config, sockets) {
     )
   )
   const name = 'input[placeholder^="功能名称"]'
-  const resultMenu = 'document.querySelector(".language-block-right")'
   const resultTitle = () => main(resultMenu + '.textContent.trim()')
   await settings(clickText('button', '新增功能'))
+  await settings(edit(name, 'LongName'.repeat(5)))
+  await settings(edit('#action-prompt', 'LongPrompt'.repeat(200)))
+  await settings(clickText('button', '保存功能'))
+  const panel = 'document.querySelector(".translate-service-set-block")'
+  assert.equal(await settings(`${panel}.scrollWidth <= ${panel}.clientWidth`), true)
+  assert.equal(await settings(`${panel}.scrollHeight > ${panel}.clientHeight`), true)
+  assert.equal(await settings(`getComputedStyle(${panel}).overflowY`), 'auto')
+  await settings(clickText('button', '新增功能'))
   await settings(edit(name, '提取事實'))
+  await settings(edit('#action-system', 'Act as an editor for {{from}}.'))
   await settings(
     edit('textarea[placeholder="输入提示词"]', 'Extract facts from {{from}} text: {{text}}')
   )
   await settings(clickText('button', '保存功能'))
+  await settings('document.querySelector(".action-row:last-child button[title=上移]").click()')
   await waitFor('custom action saved', async () => {
     const saved = JSON.parse(await readFile(config, 'utf8'))
     return saved.translateServiceMap[0][1].customActions?.[0]?.name === '提取事實'
@@ -243,6 +253,7 @@ async function verify(port, config, sockets) {
   )
   const requestsBeforeAction = requests.length
   assert.equal(await main(resultMenu + '.getAttribute("aria-expanded")'), 'true')
+  assert.equal(await main('document.querySelector(".language-select-block").innerText.includes("管理功能")'), false)
   await main(clickText('button.language-block.function-tools', '提取事實'))
   await waitFor('custom output after switching', async () => (await output()) === '自訂輸出 data: 保留')
   const resultHeader = '[...document.querySelectorAll("button.content-header-block")].find(node => node.offsetWidth > 0)'
@@ -252,6 +263,8 @@ async function verify(port, config, sockets) {
   await waitFor('restored translation', async () => (await output()) === '自訂輸出 data: 保留')
   assert.equal(requests.length, requestsBeforeAction + 1, 'Switching should retranslate on its own provider')
   assert.match(requests.at(-1).prompt, /Extract facts from .+ text: edited text/)
+  assert.match(requests.at(-1).system, /^Act as an editor for .+\.$/)
+  assert.ok(!requests.at(-1).system.includes('{{from}}'))
   await enter('example source text')
   await waitFor('custom output', async () => requests.length === requestsBeforeAction + 2)
   await waitFor('custom output', async () => (await output()) === '自訂輸出 data: 保留')

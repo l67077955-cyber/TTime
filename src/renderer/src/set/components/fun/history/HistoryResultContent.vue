@@ -117,8 +117,8 @@ const textWriteShearPlate = (text): void => {
 <style lang="scss" scoped>
 @import '../../../../css/translate.scss';
 .translate-service-set-block {
-  width: 360px;
-  height: 460px;
+  min-width: 0;
+  height: var(--history-height);
   margin-left: 10px;
   background: var(--ttime-translate-service-color-background);
   border-radius: 8px;
@@ -126,7 +126,7 @@ const textWriteShearPlate = (text): void => {
   .block-layer {
     overflow: auto;
     margin-top: 10px;
-    max-height: 440px;
+    max-height: calc(var(--history-height) - 20px);
     overflow-x: hidden;
   }
 
@@ -194,17 +194,13 @@ const textWriteShearPlate = (text): void => {
     margin-left: 10px;
   }
 
-  .language-block-left {
-    display: flex;
-    align-items: center;
-    width: 170px;
-    justify-content: center;
-  }
-
+  .language-block-left,
   .language-block-right {
     display: flex;
     align-items: center;
-    width: 170px;
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
     justify-content: center;
   }
 

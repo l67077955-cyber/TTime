@@ -2,6 +2,7 @@ export interface OpenAICustomAction {
   id: string
   name: string
   prompt: string
+  systemPrompt?: string
 }
 
 export default {

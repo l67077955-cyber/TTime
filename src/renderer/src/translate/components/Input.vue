@@ -254,7 +254,8 @@ const translateFun = async (): Promise<void> => {
       ...requestInfo,
       appId: translateService.appId,
       appKey: translateService.appKey,
-      customActionPrompt: action?.prompt
+      customActionPrompt: action?.prompt,
+      customActionSystemPrompt: action?.systemPrompt
     }
     const defaultInfo = TranslateServiceBuilder.getServiceConfigInfo(type).defaultInfo
     if (isNotNull(defaultInfo)) {
