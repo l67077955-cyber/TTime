@@ -22,19 +22,20 @@
         >
         </el-input>
         <div class="function-tools-block">
-          <a v-show="!isScreenshotEnd" class="function-tools" @click="playSpeech(translateContent)">
+          <button v-show="!isScreenshotEnd" class="function-tools" title="朗读原文" @click="playSpeech(translateContent)">
             <svg-icon icon-class="play" class="function-tools-icon" />
-          </a>
-          <a
+          </button>
+          <button
+            title="复制原文"
             v-show="!isScreenshotEnd"
             class="function-tools"
             @click="textWriteShearPlate(translateContent)"
           >
             <svg-icon icon-class="copy" class="function-tools-icon" />
-          </a>
-          <a v-show="isScreenshotEnd" class="function-tools" @click="screenshotRestore">
+          </button>
+          <button v-show="isScreenshotEnd" class="function-tools" title="返回输入" @click="screenshotRestore">
             <svg-icon icon-class="restore" class="function-tools-icon" />
-          </a>
+          </button>
         </div>
       </div>
     </div>
@@ -435,6 +436,10 @@ document.documentElement.style.setProperty('--input-text-size', cacheGet('winFon
 <style lang="scss" scoped>
 @import '../../css/translate.scss';
 @import '../../css/translate-input.scss';
+
+.content-input-block:focus-within {
+  box-shadow: 0 0 0 1px var(--el-color-primary);
+}
 
 .content-input-placeholder {
   display: flex;

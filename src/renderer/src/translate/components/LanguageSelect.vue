@@ -1,31 +1,41 @@
 <template>
   <div class="language-select-block">
     <div class="language-select">
-      <a class="language-block language-block-left none-select" @click="clickSelectInputFun">
-        <div>
+      <button
+        class="language-block language-block-left none-select"
+        :aria-expanded="showLanguageInput"
+        :title="inputLanguageSelect.languageName"
+        @click="clickSelectInputFun"
+      >
+        <span>
           {{ inputLanguageSelect.languageName }}
-        </div>
+        </span>
         <el-icon class="language-select-icon">
           <ArrowDown v-if="showLanguageInput" />
           <ArrowLeft v-else />
         </el-icon>
-      </a>
+      </button>
 
       <div class="function-tools-block language-exchange-block language-block">
-        <a class="function-tools language-icon" @click="clickLanguageExchange">
+        <button class="function-tools language-icon" title="交换语言" @click="clickLanguageExchange">
           <svg-icon icon-class="substitution" class="function-tools-icon" />
-        </a>
+        </button>
       </div>
 
-      <a class="language-block language-block-right none-select" @click="clickSelectResultFun">
-        <div>
+      <button
+        class="language-block language-block-right none-select"
+        :aria-expanded="showLanguageResult"
+        :title="resultLanguageSelect.languageName"
+        @click="clickSelectResultFun"
+      >
+        <span>
           {{ resultLanguageSelect.languageName }}
-        </div>
+        </span>
         <el-icon class="language-select-icon">
           <ArrowDown v-if="showLanguageResult" />
           <ArrowLeft v-else />
         </el-icon>
-      </a>
+      </button>
     </div>
 
     <el-collapse-transition>
@@ -35,7 +45,8 @@
         </div>
         <div class="language-list-block none-select function-tools-block">
           <template v-for="(language, index) in languageInputList" :key="index">
-            <a
+            <button
+              :aria-pressed="inputLanguageSelect.languageName === language.languageName"
               class="language-block none-select function-tools"
               :class="{
                 'language-active': inputLanguageSelect.languageName === language.languageName
@@ -48,7 +59,7 @@
                   <img class="language-logo none-select" :src="service.logo" />
                 </template>
               </div>
-            </a>
+            </button>
           </template>
         </div>
       </div>
@@ -61,7 +72,8 @@
         </div>
         <div class="language-list-block none-select function-tools-block">
           <template v-for="language in languageResultList" :key="language.actionId ?? language.languageName">
-            <a
+            <button
+              :aria-pressed="isSameSelection(resultLanguageSelect, language)"
               class="language-block none-select function-tools"
               :class="{
                 'language-active': isSameSelection(resultLanguageSelect, language)
@@ -74,7 +86,7 @@
                   <img class="language-logo none-select" :src="service.logo" :title="service.name" />
                 </template>
               </div>
-            </a>
+            </button>
           </template>
         </div>
       </div>
@@ -216,15 +228,15 @@ window.api.updateTranslateServiceEvent(refreshLanguageOptions)
 @import '../../css/translate.scss';
 
 .language-select-block {
-  //height: 32px;
   margin: 0 12px 12px 12px;
   border-radius: 7px;
   background: var(--ttime-translate-input-color-background);
   text-align: center;
 
   .language-select {
-    display: flex;
-    justify-content: space-around;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    padding: 3px;
     align-items: center;
   }
 
@@ -235,25 +247,36 @@ window.api.updateTranslateServiceEvent(refreshLanguageOptions)
   }
 
   .language-select-icon {
+    flex-shrink: 0;
     margin-left: 10px;
   }
 
-  .language-block-left {
-    display: flex;
-    align-items: center;
-    width: 170px;
-    justify-content: center;
-  }
-
+  .language-block-left,
   .language-block-right {
     display: flex;
     align-items: center;
-    width: 170px;
+    min-height: 32px;
+    min-width: 0;
     justify-content: center;
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &:hover,
+    &[aria-expanded='true'] {
+      background: $input-tools-activity-color;
+    }
   }
 
   .language-exchange-block {
-    padding: 5px 15px;
+    padding: 0 4px;
+
+    .language-icon {
+      padding: 6px 9px;
+    }
   }
 }
 
@@ -287,6 +310,8 @@ window.api.updateTranslateServiceEvent(refreshLanguageOptions)
 }
 
 .language-list-block {
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
   flex-wrap: wrap;
   overflow-x: hidden;
@@ -300,18 +325,23 @@ window.api.updateTranslateServiceEvent(refreshLanguageOptions)
     display: flex;
     justify-content: space-around;
     align-items: center;
-    height: 30px;
+    min-height: 30px;
+    max-width: calc(100% - 10px);
+    align-items: center;
     background: var(--ttime-translate-language-background);
     margin: 5px;
     border-radius: 5px;
 
     .language-name {
       padding: 5px;
-      min-width: 80px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      line-height: 1.4;
     }
 
     .language-logo-block {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
 
       .language-logo {
@@ -322,6 +352,7 @@ window.api.updateTranslateServiceEvent(refreshLanguageOptions)
   }
 
   .language-active {
+    box-shadow: inset 0 0 0 1px var(--el-color-primary);
     background: var(--ttime-translate-language-active-background);
   }
 }

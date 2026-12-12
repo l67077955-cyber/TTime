@@ -242,8 +242,14 @@ async function verify(port, config, sockets) {
     )
   )
   const requestsBeforeAction = requests.length
-  await main(clickText('a.language-block.function-tools', '提取事實'))
+  assert.equal(await main(resultMenu + '.getAttribute("aria-expanded")'), 'true')
+  await main(clickText('button.language-block.function-tools', '提取事實'))
   await waitFor('custom output after switching', async () => (await output()) === '自訂輸出 data: 保留')
+  const resultHeader = '[...document.querySelectorAll("button.content-header-block")].find(node => node.offsetWidth > 0)'
+  await main(resultHeader + '.click()')
+  assert.equal(await main(resultHeader + '.getAttribute("aria-expanded")'), 'false')
+  await main(resultHeader + '.click()')
+  await waitFor('restored translation', async () => (await output()) === '自訂輸出 data: 保留')
   assert.equal(requests.length, requestsBeforeAction + 1, 'Switching should retranslate on its own provider')
   assert.match(requests.at(-1).prompt, /Extract facts from .+ text: edited text/)
   await enter('example source text')

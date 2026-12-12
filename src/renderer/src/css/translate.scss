@@ -2,6 +2,20 @@
 
 $input-text-size: var(--input-text-size);
 
+button:where(.function-tools, .language-block, .content-header-block) {
+  border: 0;
+  background: transparent;
+  color: var(--ttime-text-color);
+  font: inherit;
+  cursor: pointer;
+  border-radius: 5px;
+
+  &:focus-visible {
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: -2px;
+  }
+}
+
 :deep(.el-textarea__inner) {
   background-color: var(--ttime-translate-input-color-background);
   box-shadow: 0 0 0 0;

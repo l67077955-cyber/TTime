@@ -1,26 +1,22 @@
 <template>
   <div class="content">
     <div class="content-input-block">
-      <div class="function-tools-block content-header-block">
+      <button class="content-header-block" :aria-expanded="showResult" @click="showResultFun">
         <div class="content-tools-category">
           <img
             class="content-translate-logo none-select"
             :src="translateServiceThis.serviceInfo.logo"
           />
-          <span class="content-translate-name none-select">
+          <span class="content-translate-name none-select" :title="translateServiceThis.serviceName">
             {{ translateServiceThis.serviceName }}
           </span>
           <img v-show="isResultLoading" class="content-translate-loading" :src="loadingImageSrc" />
         </div>
-        <div class="function-tools-category content-tools-category">
-          <a class="function-tools content-tools" @click="showResultFun">
-            <el-icon>
-              <ArrowDown v-if="showResult" />
-              <ArrowLeft v-else />
-            </el-icon>
-          </a>
-        </div>
-      </div>
+        <el-icon>
+          <ArrowDown v-if="showResult" />
+          <ArrowLeft v-else />
+        </el-icon>
+      </button>
       <el-collapse-transition>
         <div v-show="showResult">
           <el-input
@@ -85,12 +81,12 @@
           </div>
 
           <div class="function-tools-block">
-            <a class="function-tools" @click="playSpeech(translatedResultContent)">
+            <button title="朗读译文" class="function-tools" @click="playSpeech(translatedResultContent)">
               <svg-icon icon-class="play" class="function-tools-icon" />
-            </a>
-            <a class="function-tools" @click="textWriteShearPlate(translatedResultContent)">
+            </button>
+            <button title="复制译文" class="function-tools" @click="textWriteShearPlate(translatedResultContent)">
               <svg-icon icon-class="copy" class="function-tools-icon" />
-            </a>
+            </button>
             <el-tooltip
               v-show="copySpecialResultShow && copyCamelCaseResultStatus"
               placement="bottom-start"
@@ -428,20 +424,23 @@ defineExpose({
 @import '../../../css/translate-input.scss';
 
 .content-header-block {
-  padding: 5px 5px 5px 10px;
+  width: 100%;
+  padding: 8px 14px;
+  font-size: 13px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   border-radius: 7px;
   background-color: var(--ttime-translate-input-header-color-background);
 
+  &:hover {
+    background: $input-tools-activity-color;
+  }
+
   .content-tools-category {
+    min-width: 0;
     display: flex;
     align-items: center;
-
-    .content-tools {
-      padding: 0 3.5px;
-    }
 
     .content-translate-logo {
       height: 15px;
@@ -450,7 +449,9 @@ defineExpose({
 
     .content-translate-name {
       margin: 0 5px 0 5px;
-      font-size: 11px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       font-weight: var(--ttime-translate-name-size);
       color: var(--ttime-text-color);
     }
@@ -463,6 +464,8 @@ defineExpose({
 
 .phonetic-layer {
   display: flex;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
 
   .phonetic-block {
     display: flex;
@@ -488,6 +491,8 @@ defineExpose({
 }
 
 .explain-layer {
+  overflow-wrap: anywhere;
+  line-height: 1.6;
   .explain-title {
     color: var(--ttime-translate-explain-title-color);
     font-size: smaller;

@@ -8,6 +8,21 @@
     border-radius: 7px;
     background: var(--ttime-translate-input-color-background);
 
+    > .function-tools-block:not(.content-header-block) {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 3px;
+      padding: 3px 9px 6px;
+
+      .function-tools {
+        min-width: 30px;
+        min-height: 28px;
+        box-sizing: border-box;
+        align-items: center;
+      }
+    }
+
     .content-input {
       border: 0;
       outline: none;
