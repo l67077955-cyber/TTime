@@ -1,3 +1,4 @@
+import { textRows } from './ocrRows'
 import path from 'path'
 import { electronAPI } from '@electron-toolkit/preload'
 import { EnvEnum } from '../main/enums/EnvEnum'
@@ -5,8 +6,6 @@ import { EnvEnum } from '../main/enums/EnvEnum'
 const cv = require('opencv.js')
 const ort = require('onnxruntime-node')
 const fs = require('fs')
-const WordsNinjaPack = require('wordsninja')
-const WordsNinja = new WordsNinjaPack()
 
 const ipcRenderer = electronAPI.ipcRenderer
 ipcRenderer.on('local-ocr', async (_event, imgByBase64) => {
@@ -75,7 +74,6 @@ async function init(detPath, recPath, dicPath) {
     .filter((c) => c !== '')
   // 与 PaddleOCR use_space_char 一致，字典末尾补充空格字符
   dict.push(' ')
-  await WordsNinja.loadDictionary()
 }
 
 /**
@@ -85,20 +83,19 @@ async function init(detPath, recPath, dicPath) {
 async function ocr(img): Promise<string> {
   const imaHeight = img.height,
     imgWidth = img.width
-  // 识别数据
-  let transposedData
-  // 图片
-  let image
-  let canvas
-    // 检测前
-    // @ts-ignore 忽略校验
-    // eslint-disable-next-line prefer-const
-  ;({ transposedData, image, canvas } = testBefore(imaHeight, imgWidth, img))
-  // 检测
-  const detResults = await test(transposedData, image, det)
-  // 检测后
-  // @ts-ignore 忽略校验
-  const box = testAfter(detResults.data, detResults.dims[3], detResults.dims[2], canvas)
+  const rows = textRows(img)
+  let box
+  if (rows) {
+    // identifyAfter reverses each batch and ocr prepends batches, matching contour order.
+    box = rows.reverse().map(([top, height]) => {
+      const offset = top * imgWidth * 4
+      return { img: new ImageData(img.data.slice(offset, offset + height * imgWidth * 4), imgWidth, height) }
+    })
+  } else {
+    const { transposedData, image, canvas } = testBefore(imaHeight, imgWidth, img)
+    const detResults = await test(transposedData, image, det)
+    box = testAfter(detResults.data, detResults.dims[3], detResults.dims[2], canvas)
+  }
   let mainLine = []
   // 识别前
   for (const i of identifyBefore(box)) {
@@ -118,7 +115,7 @@ async function ocr(img): Promise<string> {
   return returnText
 }
 
-function testBefore(imaHeight, imgWidth, img): object {
+function testBefore(imaHeight, imgWidth, img) {
   let ratio = 1
   if (Math.max(imaHeight, imgWidth) > limitSideLen) {
     if (imaHeight > imgWidth) {
@@ -144,7 +141,7 @@ function testBefore(imaHeight, imgWidth, img): object {
   return { transposedData, image: img, canvas: srcCanvas }
 }
 
-async function test(transposedData, image, det): Promise<[]> {
+async function test(transposedData, image, det) {
   const detData = Float32Array.from(transposedData.flat(Infinity))
   const det_tensor = new ort.Tensor('float32', detData, [1, 3, image.height, image.width])
   const det_feed = {}
@@ -395,7 +392,6 @@ function identifyAfter(data, character): [] {
         sum += item
       })
       mean = sum / conf_list.length
-      text = text.replace(/[a-zA-Z ]*/g, (v) => WordsNinja.splitSentence(v).join(' '))
     }
     return { text, mean }
   }
