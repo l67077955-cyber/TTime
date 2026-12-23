@@ -157,7 +157,34 @@
             '
             label='模型'
           >
+            <div
+              v-if='translateServiceThis.type === TranslateServiceEnum.OPEN_AI'
+              class='model-fetch-head'
+            >
+              <el-button
+                size='small'
+                plain
+                :loading='modelFetchStatus === "loading"'
+                @click='fetchModelList'
+              >
+                {{ modelFetchStatus === 'loading' ? '拉取中…' : '拉取模型列表' }}
+              </el-button>
+              <span
+                class='model-fetch-status'
+                :class='modelFetchStatus'
+                :title='modelFetchTitle'
+                >{{ modelFetchMessage }}</span
+              >
+            </div>
+            <model-picker
+              v-if='translateServiceThis.type === TranslateServiceEnum.OPEN_AI'
+              v-model='translateServiceThis.model'
+              :entries='openAIModelEntries'
+              placeholder='可直接输入任意模型名称，如 deepseek-chat'
+              @change='openAIAdvancedInfoChange'
+            />
             <el-autocomplete
+              v-else
               v-model='translateServiceThis.model'
               :fetch-suggestions='openAIModelSuggestions'
               placeholder='可直接输入任意模型名称，如 deepseek-chat'
@@ -167,6 +194,9 @@
               @change='openAIAdvancedInfoChange'
               @select='openAIAdvancedInfoChange'
             />
+            <span class='form-switch-span'>
+              可直接输入任意模型名称；点击模型框右侧的箭头可从模型列表中搜索选择
+            </span>
           </el-form-item>
           <el-form-item
             v-if='translateServiceThis.type === TranslateServiceEnum.OPEN_AI'
@@ -348,9 +378,10 @@
   </div>
 </template>
 <script setup lang='ts'>
-import { nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import draggable from 'vuedraggable'
 import { Minus, Plus } from '@element-plus/icons-vue'
+import ModelPicker from './ModelPicker.vue'
 
 import {
   buildTranslateService,
@@ -368,6 +399,7 @@ import {
   OpenAIReasoningEffortList
 } from '../../../../../../common/enums/OpenAIModelEnum'
 import type { OpenAICustomAction } from '../../../../../../common/channel/translate/info/OpenAIInfo'
+import { mergeModelEntries, ModelEntry } from '../../../../../../common/utils/modelListUtil'
 import { random } from '../../../../../../common/utils/strUtil'
 
 // 翻译服务验证状态
@@ -496,8 +528,91 @@ selectOneServiceThis()
 
 const actionName = ref()
 const customActionDraft = ref<OpenAICustomAction | null>(null)
+
+// 模型列表拉取状态
+type ModelFetchStatus = 'idle' | 'loading' | 'ok' | 'error'
+const modelFetchStatus = ref<ModelFetchStatus>('idle')
+const modelFetchMessage = ref('')
+const modelFetchTitle = ref('')
+// 每个翻译源已拉取的模型列表 - 切换翻译源后仍然保留
+const fetchedModelMap = ref<Record<string, ModelEntry[]>>({})
+
+// 内置模型列表 - 仅在未拉取到列表时作为候选
+const openAIBuiltinModelEntries: ModelEntry[] = openAIModelList.map((model) => ({
+  id: model.value,
+  label: model.label ?? ''
+}))
+
+// 当前翻译源可选的模型列表 - 已拉取则优先使用 并始终保留当前已填写的模型
+const openAIModelEntries = computed<ModelEntry[]>(() =>
+  mergeModelEntries(
+    fetchedModelMap.value[translateServiceThis.value?.id],
+    openAIBuiltinModelEntries,
+    translateServiceThis.value?.model
+  )
+)
+
+/**
+ * 根据已拉取的模型列表刷新状态提示
+ */
+const refreshModelFetchMessage = (): void => {
+  const fetched = fetchedModelMap.value[translateServiceThis.value?.id]
+  if (fetched?.length) {
+    modelFetchStatus.value = 'ok'
+    modelFetchMessage.value = `已拉取 ${fetched.length} 个模型`
+    modelFetchTitle.value = '点击模型框右侧的箭头即可搜索并选择模型'
+    return
+  }
+  modelFetchStatus.value = 'idle'
+  modelFetchMessage.value = ''
+  modelFetchTitle.value = ''
+}
+
+/**
+ * 拉取当前 OpenAI 翻译源的模型列表
+ * 使用页面上尚未保存的请求地址与密钥
+ */
+const fetchModelList = async (): Promise<void> => {
+  const service = translateServiceThis.value
+  if (!service || service.type !== TranslateServiceEnum.OPEN_AI) {
+    return
+  }
+  if (modelFetchStatus.value === 'loading') {
+    return
+  }
+  if (isNull(service.appKey)) {
+    modelFetchStatus.value = 'error'
+    modelFetchMessage.value = '请先填写 AppKey 后再拉取模型列表'
+    modelFetchTitle.value = modelFetchMessage.value
+    return
+  }
+  modelFetchStatus.value = 'loading'
+  modelFetchMessage.value = '正在拉取模型列表…'
+  modelFetchTitle.value = ''
+  try {
+    const res = await window.api.apiFetchModelList(service.requestUrl, service.appKey)
+    if (res.code === REnum.SUCCESS) {
+      const models: ModelEntry[] = res.data?.models ?? []
+      fetchedModelMap.value = { ...fetchedModelMap.value, [service.id]: models }
+      refreshModelFetchMessage()
+      return
+    }
+    modelFetchStatus.value = 'error'
+    modelFetchMessage.value = res.msg || '拉取模型列表失败'
+    modelFetchTitle.value = modelFetchMessage.value
+  } catch (e) {
+    modelFetchStatus.value = 'error'
+    modelFetchMessage.value = `拉取模型列表失败：${e instanceof Error ? e.message : String(e)}`
+    modelFetchTitle.value = modelFetchMessage.value
+  }
+}
+
 watch(() => translateServiceThis.value?.id, () => {
   customActionDraft.value = null
+  // 切换翻译源时恢复该翻译源已有的拉取结果
+  if (modelFetchStatus.value !== 'loading') {
+    refreshModelFetchMessage()
+  }
 })
 
 const editAction = (action: OpenAICustomAction): void => {
@@ -682,6 +797,10 @@ window.api.apiCheckTranslateCallbackEvent((type, res) => {
   saveService(insideTranslateService)
   if (translateServiceThis.value.id === insideTranslateService.id) {
     translateServiceThis.value = insideTranslateService
+    // 验证通过后自动拉取一次模型列表 便于直接选择模型
+    if (useStatus && checkStatus && type === TranslateServiceEnum.OPEN_AI) {
+      fetchModelList()
+    }
   }
   // 更新翻译源通知
   window.api.updateTranslateServiceNotify()
@@ -784,6 +903,31 @@ const serviceNameInput = (): void => {
 
 .action-section :deep(.el-form-item__content) {
   margin-left: 0 !important;
+}
+
+.model-fetch-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.model-fetch-status {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ttime-tips-text-color);
+  overflow-wrap: anywhere;
+
+  &.ok {
+    color: var(--el-color-success);
+  }
+
+  &.error {
+    color: var(--el-color-danger);
+  }
 }
 
 .action-editor, .action-draft {

@@ -161,6 +161,16 @@ const winShowEvent = (callback): void => {
 }
 
 
+/**
+ * 拉取模型列表
+ *
+ * @param requestUrl 请求地址
+ * @param appKey     密钥
+ */
+const apiFetchModelList = (requestUrl: string, appKey: string): Promise<R> => {
+  return ipcRenderer.invoke('api-fetch-model-list', requestUrl, appKey)
+}
+
 const api = {
   ...common,
   updateTranslateShortcutKeyEvent,
@@ -180,7 +190,8 @@ const api = {
   updateConfigInfoPath,
   setWinFocusEvent,
   winFontSizeNotify,
-  winShowEvent
+  winShowEvent,
+  apiFetchModelList
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

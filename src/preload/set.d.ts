@@ -25,6 +25,7 @@ declare global {
     setWinFocusEvent
     winFontSizeNotify
     winShowEvent
+    apiFetchModelList
   }
 
   interface Window {
