@@ -83,61 +83,6 @@
 
           <el-form-item
             v-if='translateServiceThis.type === TranslateServiceEnum.OPEN_AI'
-            class='action-section'
-          >
-            <div class='action-editor'>
-              <div class='action-heading'>
-                <strong>自定义功能</strong>
-                <el-button v-if='!customActionDraft' plain size='small' @click='addCustomAction'>新增功能</el-button>
-              </div>
-              <span class='form-switch-span'>启用此翻译源后，功能会按以下顺序显示在翻译窗口右侧的结果菜单中。</span>
-              <div v-for='(action, index) in translateServiceThis.customActions' :key='action.id' class='action-row'>
-                <span :title='action.name'>{{ action.name }}</span>
-                <div class='action-buttons'>
-                  <button type='button' title='上移' :disabled='index === 0' @click='moveAction(index, -1)'>↑</button>
-                  <button type='button' title='下移' :disabled='index === translateServiceThis.customActions.length - 1' @click='moveAction(index, 1)'>↓</button>
-                  <el-button text size='small' :disabled='!!customActionDraft' @click='editAction(action)'>编辑</el-button>
-                  <el-button text size='small' :disabled='!!customActionDraft' @click='deleteCustomAction(action.id)'>删除</el-button>
-                </div>
-              </div>
-              <div v-if='customActionDraft' class='action-draft'>
-                <el-input
-                  ref='actionName'
-                  v-model='customActionDraft.name'
-                  placeholder='功能名称，例如：提取要点'
-                  maxlength='40'
-                />
-                <label for='action-system'>系统提示词（可选）</label>
-                <el-input
-                  id='action-system'
-                  v-model='customActionDraft.systemPrompt'
-                  type='textarea'
-                  :autosize='{ minRows: 2, maxRows: 6 }'
-                  placeholder='例如：你是专业编辑。留空使用默认指令。'
-                  spellcheck='false'
-                />
-                <label for='action-prompt'>用户提示词</label>
-                <el-input
-                  id='action-prompt'
-                  v-model='customActionDraft.prompt'
-                  type='textarea'
-                  :autosize='{ minRows: 4, maxRows: 10 }'
-                  placeholder='输入提示词'
-                  spellcheck='false'
-                />
-                <span v-pre class='form-switch-span'>
-                  {{from}} 代表源语言，{{text}} 代表原文。用户提示词中未使用 {{text}} 时会自动追加原文。
-                </span>
-                <div>
-                  <el-button type='primary' size='small' @click='saveCustomAction'>保存功能</el-button>
-                  <el-button text size='small' @click='customActionDraft = null'>取消</el-button>
-                </div>
-              </div>
-            </div>
-          </el-form-item>
-
-          <el-form-item
-            v-if='translateServiceThis.type === TranslateServiceEnum.OPEN_AI'
             label='请求地址'
           >
             <el-input
@@ -378,7 +323,7 @@
   </div>
 </template>
 <script setup lang='ts'>
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import draggable from 'vuedraggable'
 import { Minus, Plus } from '@element-plus/icons-vue'
 import ModelPicker from './ModelPicker.vue'
@@ -398,9 +343,7 @@ import {
   OpenAIModelEnum,
   OpenAIReasoningEffortList
 } from '../../../../../../common/enums/OpenAIModelEnum'
-import type { OpenAICustomAction } from '../../../../../../common/channel/translate/info/OpenAIInfo'
 import { mergeModelEntries, ModelEntry } from '../../../../../../common/utils/modelListUtil'
-import { random } from '../../../../../../common/utils/strUtil'
 
 // 翻译服务验证状态
 const checkIngStatus = ref(false)
@@ -526,9 +469,6 @@ const translateServiceThis = ref()
 // 设置当前选中项默认为第一个翻译服务
 selectOneServiceThis()
 
-const actionName = ref()
-const customActionDraft = ref<OpenAICustomAction | null>(null)
-
 // 模型列表拉取状态
 type ModelFetchStatus = 'idle' | 'loading' | 'ok' | 'error'
 const modelFetchStatus = ref<ModelFetchStatus>('idle')
@@ -608,58 +548,11 @@ const fetchModelList = async (): Promise<void> => {
 }
 
 watch(() => translateServiceThis.value?.id, () => {
-  customActionDraft.value = null
   // 切换翻译源时恢复该翻译源已有的拉取结果
   if (modelFetchStatus.value !== 'loading') {
     refreshModelFetchMessage()
   }
 })
-
-const editAction = (action: OpenAICustomAction): void => {
-  customActionDraft.value = { ...action }
-  nextTick(() => actionName.value?.focus())
-}
-
-const addCustomAction = (): void => {
-  editAction({ id: random(), name: '', prompt: '' })
-}
-
-const moveAction = (index: number, offset: number): void => {
-  const actions: OpenAICustomAction[] = translateServiceThis.value.customActions
-  const [action] = actions.splice(index, 1)
-  actions.splice(index + offset, 0, action)
-  openAIAdvancedInfoChange()
-}
-
-const saveCustomAction = (): void => {
-  const draft = customActionDraft.value
-  if (!draft) return
-  const name = draft.name.trim()
-  const prompt = draft.prompt.trim()
-  if (!name || !prompt) {
-    ElMessageExtend.warning('请输入功能名称和提示词')
-    return
-  }
-  const actions: OpenAICustomAction[] = translateServiceThis.value.customActions ?? []
-  if (actions.some((action) => action.id !== draft.id && action.name === name)) {
-    ElMessageExtend.warning('此功能名称已存在')
-    return
-  }
-  const action = { id: draft.id, name, prompt, systemPrompt: draft.systemPrompt?.trim() || undefined }
-  translateServiceThis.value.customActions = actions.some(({ id }) => id === action.id)
-    ? actions.map((previous) => (previous.id === action.id ? action : previous))
-    : [...actions, action]
-  openAIAdvancedInfoChange()
-  customActionDraft.value = null
-}
-
-const deleteCustomAction = (id: string): void => {
-  translateServiceThis.value.customActions = translateServiceThis.value.customActions.filter(
-    (action: OpenAICustomAction) => action.id !== id
-  )
-  if (customActionDraft.value?.id === id) customActionDraft.value = null
-  openAIAdvancedInfoChange()
-}
 
 /**
  * 选择翻译服务
@@ -901,10 +794,6 @@ const serviceNameInput = (): void => {
 <style lang='scss' scoped>
 @import '../../../../css/set';
 
-.action-section :deep(.el-form-item__content) {
-  margin-left: 0 !important;
-}
-
 .model-fetch-head {
   display: flex;
   align-items: center;
@@ -927,57 +816,6 @@ const serviceNameInput = (): void => {
 
   &.error {
     color: var(--el-color-danger);
-  }
-}
-
-.action-editor, .action-draft {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  width: 100%;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.action-editor {
-  padding: 12px;
-  box-sizing: border-box;
-  background: var(--ttime-color-background);
-  border-radius: 8px;
-}
-
-.action-heading, .action-row, .action-buttons {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.action-row {
-  padding-top: 6px;
-  border-top: 1px solid var(--ttime-translate-border-color);
-
-  > span {
-    flex: 1 1 90px;
-    min-width: 0;
-  }
-}
-
-.action-buttons button {
-  margin: 0;
-}
-
-.action-buttons button[title] {
-  background: transparent;
-  border: 0;
-  color: inherit;
-  cursor: pointer;
-  padding: 4px 6px;
-
-  &:disabled {
-    opacity: .35;
-    cursor: default;
   }
 }
 

@@ -129,8 +129,8 @@ async function connectPage(port, path, sockets) {
     else request.resolve(result)
   })
 
-  return async (expression) => {
-    const { result, exceptionDetails } = await new Promise((resolve, reject) => {
+  const command = (method, params) =>
+    new Promise((resolve, reject) => {
       if (socket.readyState !== WebSocket.OPEN) {
         reject(new Error('DevTools session is closed'))
         return
@@ -141,18 +141,19 @@ async function connectPage(port, path, sockets) {
         reject(new Error('DevTools evaluation timed out'))
       }, 8000)
       pending.set(id, { resolve, reject, timer })
-      socket.send(
-        JSON.stringify({
-          id,
-          method: 'Runtime.evaluate',
-          params: { expression, returnByValue: true }
-        })
-      )
+      socket.send(JSON.stringify({ id, method, params }))
+    })
+  const evaluate = async (expression) => {
+    const { result, exceptionDetails } = await command('Runtime.evaluate', {
+      expression,
+      returnByValue: true
     })
     if (exceptionDetails)
       throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text)
     return result.value
   }
+  evaluate.capture = () => command('Page.captureScreenshot', { format: 'png' })
+  return evaluate
 }
 
 function clickText(selector, text) {
@@ -218,33 +219,64 @@ async function verify(port, config, sockets) {
   const settings = await connectPage(port, 'set.html', sockets)
   await waitFor('settings UI', () => settings('Boolean(document.querySelector(".el-menu-item"))'))
   await settings(clickText('.el-menu-item', '翻译源设置'))
+  await waitFor('translation service UI', () =>
+    settings('Boolean(document.querySelector(".translate-service-set-block"))')
+  )
+  assert.equal(await settings('Boolean(document.querySelector(".action-editor"))'), false)
+  await settings(clickText('.el-menu-item', 'TTime 自定义'))
   await waitFor('custom action controls', () =>
     settings(
       '[...document.querySelectorAll("button")].some((node) => node.textContent.trim() === "新增功能")'
     )
   )
-  const name = 'input[placeholder^="功能名称"]'
+  const name = '#custom-action-name'
   const resultTitle = () => main(resultMenu + '.textContent.trim()')
   await settings(clickText('button', '新增功能'))
   await settings(edit(name, 'LongName'.repeat(5)))
-  await settings(edit('#action-prompt', 'LongPrompt'.repeat(200)))
+  await settings(edit('#custom-action-prompt', 'LongPrompt'.repeat(200)))
   await settings(clickText('button', '保存功能'))
-  const panel = 'document.querySelector(".translate-service-set-block")'
+  const panel = 'document.querySelector(".custom-actions-page")'
+  const editor = 'document.querySelector(".editor-scroll .el-scrollbar__wrap")'
   assert.equal(await settings(`${panel}.scrollWidth <= ${panel}.clientWidth`), true)
-  assert.equal(await settings(`${panel}.scrollHeight > ${panel}.clientHeight`), true)
-  assert.equal(await settings(`getComputedStyle(${panel}).overflowY`), 'auto')
+  assert.equal(await settings(`${editor}.scrollHeight > ${editor}.clientHeight`), true)
+  assert.equal(await settings(`getComputedStyle(${editor}).overflowY`), 'auto')
   await settings(clickText('button', '新增功能'))
   await settings(edit(name, '提取事實'))
-  await settings(edit('#action-system', 'Act as an editor for {{from}}.'))
-  await settings(
-    edit('textarea[placeholder="输入提示词"]', 'Extract facts from {{from}} text: {{text}}')
+  await settings(edit('#custom-action-system', 'Act as an editor for {{from}}.'))
+  await settings(edit('#custom-action-prompt', 'Extract facts from {{from}} text: '))
+  await settings(clickText('.variable-tools button', '{{text}} 原文'))
+  await waitFor('variable insertion', () =>
+    settings('document.querySelector("#custom-action-prompt").value.includes("{{text}}")')
   )
+  await settings('document.querySelector(".action-select").click()')
+  await waitFor('unsaved changes guard', () =>
+    settings('Boolean(document.querySelector(".el-message-box"))')
+  )
+  await settings(clickText('.el-message-box button', '继续编辑'))
+  assert.equal(await settings('document.querySelector("#custom-action-name").value'), '提取事實')
   await settings(clickText('button', '保存功能'))
-  await settings('document.querySelector(".action-row:last-child button[title=上移]").click()')
+  await settings(
+    'document.querySelector(".action-list-item:last-child .sort-buttons button[title=上移]").click()'
+  )
   await waitFor('custom action saved', async () => {
     const saved = JSON.parse(await readFile(config, 'utf8'))
     return saved.translateServiceMap[0][1].customActions?.[0]?.name === '提取事實'
   })
+  assert.equal(
+    await settings(
+      'document.querySelector(".editor-footer").getBoundingClientRect().bottom <= innerHeight'
+    ),
+    true
+  )
+  if (process.env.TTIME_TEST_SCREENSHOT_DIR) {
+    const screenshotDir = resolve(process.env.TTIME_TEST_SCREENSHOT_DIR)
+    await mkdir(screenshotDir, { recursive: true })
+    const screenshot = await settings.capture()
+    await writeFile(
+      join(screenshotDir, 'ttime-custom-a1.png'),
+      Buffer.from(screenshot.data, 'base64')
+    )
+  }
   await main(resultMenu + '.click()')
   await waitFor('custom action in the result menu', () =>
     main(
@@ -272,11 +304,16 @@ async function verify(port, config, sockets) {
   assert.match(requests.at(-1).prompt, /Extract facts from .+ text: example source text/)
   await enter('full response')
   await waitFor('non-stream response', async () => (await output()) === '完整結果')
-  await settings(clickText('button', '编辑'))
   await settings(edit(name, '提取重點'))
   await settings(clickText('button', '保存功能'))
   await waitFor('renamed selection', async () => (await resultTitle()) === '提取重點')
-  await settings(clickText('button', '删除'))
+  await waitFor('rename preserves action ordering', async () => {
+    const saved = JSON.parse(await readFile(config, 'utf8'))
+    const actions = saved.translateServiceMap[0][1].customActions
+    return actions?.[0]?.name === '提取重點' && actions?.[1]?.name === 'LongName'.repeat(5)
+  })
+  await settings(clickText('button', '删除功能'))
+  await settings(clickText('.el-message-box button', '删除'))
   await waitFor(
     'selection after deleting the action',
     async () => (await resultTitle()) === '自动识别'
