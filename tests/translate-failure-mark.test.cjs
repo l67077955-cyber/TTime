@@ -82,7 +82,10 @@ test('every translation source is covered', () => {
     .readdirSync(path.join(project, directory))
     .filter((file) => file.endsWith('Channel.ts'))
     .map((file) => file.replace('Channel.ts', ''))
-  assert.deepEqual(sources.sort(), [...Object.keys(direct), ...Object.keys(agent), ...stream].sort())
+  assert.deepEqual(
+    sources.sort(),
+    [...Object.keys(direct), ...Object.keys(agent), ...stream].sort()
+  )
 })
 
 for (const [name, { success, rejected }] of Object.entries(direct)) {

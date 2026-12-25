@@ -85,7 +85,8 @@ async function verify({ port, config, target, sockets, app }) {
   await waitFor('translation UI', () =>
     main('document.querySelectorAll(".content-translate-name").length === 2')
   )
-  const notices = () => [...app.logs.matchAll(/\[划词替换\] - (.*)/g)].map(([, text]) => text.trim())
+  const notices = () =>
+    [...app.logs.matchAll(/\[划词替换\] - (.*)/g)].map(([, text]) => text.trim())
   const saved = async () => JSON.parse(await readFile(config, 'utf8'))
   const select = async (text) => {
     // 设置窗口打开后会占用焦点 需由窗口管理器切换到目标应用
@@ -184,7 +185,10 @@ async function verify({ port, config, target, sockets, app }) {
     press({ key: 'g', keyCode: 71 })
     press({ key: 'g', keyCode: 71, altKey: true, ctrlKey: true })
   })()`)
-  await waitFor('new shortcut', async () => (await saved()).selectionReplaceShortcutKey === 'Alt + Ctrl + G')
+  await waitFor(
+    'new shortcut',
+    async () => (await saved()).selectionReplaceShortcutKey === 'Alt + Ctrl + G'
+  )
   await select('hello world')
   await xdotool('key', 'alt+d')
   await delay(1200)

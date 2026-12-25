@@ -10,9 +10,7 @@
         aria-label="划词替换"
         :before-change="changeSelectionReplaceStatus"
       />
-      <span class="form-switch-span switch-tips">
-        选中文字后按快捷键，直接替换为处理后的内容
-      </span>
+      <span class="form-switch-span switch-tips"> 选中文字后按快捷键，直接替换为处理后的内容 </span>
       <div class="feature-detail">
         <el-input
           :model-value="selectionReplaceShortcutKey"
@@ -37,9 +35,7 @@
         aria-label="自动复制结果"
         @change="autoCopyResultStatusEvent"
       />
-      <span class="form-switch-span switch-tips">
-        翻译完成后自动写入剪贴板，无需点击复制图标
-      </span>
+      <span class="form-switch-span switch-tips"> 翻译完成后自动写入剪贴板，无需点击复制图标 </span>
       <div class="feature-detail">
         <ul class="form-switch-span feature-tips">
           <li>开启多个翻译源时，复制排在最前面的可用结果</li>

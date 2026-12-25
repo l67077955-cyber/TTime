@@ -26,7 +26,11 @@ function loadTs(file, stubs = {}, cache = new Map()) {
     const name = path.basename(request)
     if (name in stubs) return { __esModule: true, ...stubs[name] }
     if (!request.startsWith('.')) throw new Error(`${file} needs a stub for ${request}`)
-    return loadTs(path.relative(project, path.join(path.dirname(full), request + '.ts')), stubs, cache)
+    return loadTs(
+      path.relative(project, path.join(path.dirname(full), request + '.ts')),
+      stubs,
+      cache
+    )
   }
   new Function('require', 'module', 'exports', outputText)(requireStub, module, module.exports)
   return module.exports

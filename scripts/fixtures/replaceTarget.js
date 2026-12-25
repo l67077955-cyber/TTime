@@ -6,7 +6,9 @@ app.disableHardwareAcceleration()
 app.whenReady().then(async () => {
   const win = new BrowserWindow({ width: 500, height: 300, x: 0, y: 0, title: 'replace-target' })
   win.setMenu(null)
-  await win.loadURL('data:text/html,<title>replace-target</title><textarea style="width:95%;height:200px">')
+  await win.loadURL(
+    'data:text/html,<title>replace-target</title><textarea style="width:95%;height:200px">'
+  )
   const page = (code) => win.webContents.executeJavaScript(code, true)
   const commands = {
     select: async (text) => {

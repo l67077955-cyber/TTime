@@ -42,6 +42,8 @@
 | 悬浮球翻译 | 选中需要翻译的文本之后，点击悬浮球图标即可 (默认关闭，需要自行在设置中开启) | ![悬浮球翻译](https://raw.githubusercontent.com/InkTimeRecord/TTime/dev/README.assets/hover-ball.gif) |
 | 截图OCR | 按下此快捷键将会根据你截图区域进行文字识别 | ![截图OCR](https://raw.githubusercontent.com/InkTimeRecord/TTime/dev/README.assets/screenshot-ocr.gif) |
 | 截图静默OCR | 按下此快捷键将会根据你截图区域进行文字识别，识别的内容自动写入剪贴板不会打开OCR窗口 | ![截图静默OCR](https://raw.githubusercontent.com/InkTimeRecord/TTime/dev/README.assets/screenshot-silence-ocr.gif) |
+| 划词替换（实验性） | 选中文字后按快捷键（默认 `Alt + D`），直接替换为处理后的内容；需在“设置 - 实验性功能”中开启 | |
+| 自动复制结果（实验性） | 翻译完成后自动写入剪贴板；需在“设置 - 实验性功能”中开启 | |
 
 ## 目前已集成翻译/文字识别服务
 [翻译源/文字识别申请参考](https://ttime.timerecord.cn/pages/93e0f8/#%E7%BF%BB%E8%AF%91%E6%BA%90%E4%BB%8B%E7%BB%8D)

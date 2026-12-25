@@ -225,7 +225,8 @@ class SelectionReplace {
   }
 
   private static unregister(): void {
-    if (SelectionReplace.registeredKey) GlobalShortcutEvent.unregister(SelectionReplace.registeredKey)
+    if (SelectionReplace.registeredKey)
+      GlobalShortcutEvent.unregister(SelectionReplace.registeredKey)
     SelectionReplace.registeredKey = ''
   }
 
