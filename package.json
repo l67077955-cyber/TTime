@@ -16,6 +16,7 @@
     "dev:linux": "env -u ELECTRON_RUN_AS_NODE electron-vite dev --watch",
     "build": "electron-vite build",
     "test:renderer:linux": "npm run build && xvfb-run -a node scripts/renderer-smoke-linux.js",
+    "test:replace:linux": "npm run build && xvfb-run -a node scripts/replace-smoke-linux.js",
     "test:screenshot": "node tests/screenshot.test.cjs",
     "test:property": "node --test tests/*.test.cjs",
     "test": "npm run test:property",
