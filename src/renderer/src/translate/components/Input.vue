@@ -67,6 +67,9 @@ import { StoreTypeEnum } from '../../../../common/enums/StoreTypeEnum'
 import { updateTranslateRecordList } from '../../utils/translateRecordUtil'
 import { setActiveTranslationRequest, stopActiveTranslation } from '../../channel/ChannelRequest'
 import type { OpenAICustomAction } from '../../../../common/channel/translate/info/OpenAIInfo'
+import TranslateServiceEnum from '../../../../common/enums/TranslateServiceEnum'
+import type { PickedResult } from '../../../../common/utils/FirstResultPicker'
+import { cancelResultDelivery, startResultDelivery } from '../../utils/resultDelivery'
 
 // 加载loading
 const loadingImageSrc = ref(loadingImage)
@@ -79,6 +82,8 @@ const translateContentInputRef = ref()
 const emit = defineEmits(['start-request-event', 'clear-result-event'])
 // 最近一次发起的翻译请求ID 用于判断等待上一次翻译停止期间是否又发起了新的翻译
 let latestRequestId: string | undefined
+// 当前翻译所属的划词替换任务ID 普通翻译时为空
+let replaceJobId: number | undefined
 
 watch(translateContent, () => {
   // 页面高度改变监听
@@ -98,6 +103,47 @@ window.api.updateTranslateContentEvent((content) => {
   translateContent.value = content
   translateFun()
 })
+
+// 划词替换 - 按当前选择的语言或功能处理选中的文字
+window.api.selectionReplaceStartEvent((jobId, content) => {
+  translateContent.value = content
+  translateFun(jobId).catch((error) => {
+    window.api.logErrorEvent('[划词替换] - 处理异常 : ', error)
+    finishReplaceJob({ ok: false, text: '', error: '处理异常，请查看日志' })
+  })
+})
+
+// 划词替换 - 放弃正在处理的任务
+window.api.selectionReplaceAbandonEvent((jobId) => {
+  if (replaceJobId !== jobId) return
+  replaceJobId = undefined
+  cancelTranslate()
+  emit('clear-result-event')
+})
+
+/**
+ * 返回划词替换的处理结果
+ */
+const finishReplaceJob = (result: PickedResult): void => {
+  if (replaceJobId === undefined) return
+  window.api.selectionReplaceResult(replaceJobId, result)
+  replaceJobId = undefined
+}
+
+/**
+ * 一次翻译选出最终结果后的处理
+ */
+const resultPickedEvent = (result: PickedResult): void => {
+  if (replaceJobId !== undefined) {
+    // 划词替换由主进程写入剪贴板并粘贴
+    finishReplaceJob(result)
+    return
+  }
+  if (result.ok && cacheGet('autoCopyResultStatus') === YesNoEnum.Y) {
+    window.api.textWriteShearPlateEvent(result.text)
+    ElMessageExtend.success('已自动复制')
+  }
+}
 
 /**
  * 翻译内容获取焦点事件
@@ -160,9 +206,14 @@ const translateChange = (event: KeyboardEvent): void => {
 
 /**
  * 翻译
+ *
+ * @param jobId 划词替换任务ID 普通翻译时为空
  */
-const translateFun = async (): Promise<void> => {
+const translateFun = async (jobId?: number): Promise<void> => {
   clearTimeout(translateContentInputTimeout)
+  finishReplaceJob({ ok: false, text: '', error: '处理被新的翻译中断' })
+  cancelResultDelivery()
+  replaceJobId = jobId
   // 翻译内容
   let translateContentDealWith = translateContent.value
   window.api.logInfoEvent('[翻译事件] - 翻译内容 : ', translateContentDealWith)
@@ -172,6 +223,7 @@ const translateFun = async (): Promise<void> => {
     translateContent.value = ''
     // 屏幕截图识别中状态重置
     screenshotRestore()
+    finishReplaceJob({ ok: false, text: '', error: '没有可处理的文字' })
     ElMessageExtend.warning('识别内容为空')
     return
   }
@@ -217,6 +269,15 @@ const translateFun = async (): Promise<void> => {
   window.api.ttimeApiTranslateUse()
   // 获取当前正在使用的翻译源
   const translateServiceMapData = getTranslateServiceMapByUse()
+  // 从参与本次翻译的翻译源中选出最终结果 简明英汉词典只返回原词与释义 没有译文可用
+  startResultDelivery(
+    requestId,
+    [...translateServiceMapData.values()]
+      .filter((service) => !resultLanguage.serviceId || resultLanguage.serviceId === service.id)
+      .filter((service) => service.type !== TranslateServiceEnum.EC_DICT)
+      .map((service) => service.id),
+    resultPickedEvent
+  )
   const requests = []
   // 遍历当前正在使用的翻译源
   for (const translateService of translateServiceMapData.values()) {
@@ -335,6 +396,8 @@ const translateContentPasteEvent = (): void => {
 const cancelTranslate = (): void => {
   clearTimeout(translateContentInputTimeout)
   latestRequestId = undefined
+  cancelResultDelivery()
+  finishReplaceJob({ ok: false, text: '', error: '处理已被中断' })
   stopActiveTranslation()
 }
 

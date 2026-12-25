@@ -128,6 +128,7 @@ import TranslateServiceEnum from '../../../../../common/enums/TranslateServiceEn
 import { isNull } from '../../../../../common/utils/validate'
 import { OpenAIStatusEnum } from '../../../../../common/enums/OpenAIStatusEnum'
 import { updateTranslateRecord } from '../../../utils/translateRecordUtil'
+import { deliverResult } from '../../../utils/resultDelivery'
 import { isEnglish } from '../../../utils/languageUtil'
 import { cacheGet } from '../../../utils/cacheUtil'
 import { YesNoEnum } from '../../../../../common/enums/YesNoEnum'
@@ -257,6 +258,7 @@ const removeResultListener = window.api[getTranslateServiceBackEventName(props.t
       data.translateList = [translatedResultContent.value]
       // 更新翻译记录
       updateTranslateRecord(data)
+      deliverResult(data, data.failed ? translatedResultContentTemp : translatedResultContent.value)
       // 在流式翻译结束后重新计算翻译结果容器高度
       adjustTextareaHeight()
       return
@@ -274,6 +276,7 @@ const removeResultListener = window.api[getTranslateServiceBackEventName(props.t
   copySnakeCaseResultStatus.value = cacheGet('copySnakeCaseResultStatus') === YesNoEnum.Y
   // 更新翻译记录
   updateTranslateRecord(data)
+  deliverResult(data, translatedResultContentTemp)
 
   let explainListDeal = []
   if (!isNull(data?.explains)) {

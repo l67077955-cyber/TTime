@@ -39,12 +39,12 @@ class YouDaoChannel implements ITranslateInterface {
         } else {
           GlobalWin.mainWinSend(
             TranslateChannelFactory.callbackName(info.type),
-            R.okIT(info, this.getMsgByErrorCode(errorCode))
+            R.failIT(info, this.getMsgByErrorCode(errorCode))
           )
         }
       })
       .catch((error) => {
-        GlobalWin.mainWinSend(TranslateChannelFactory.callbackName(info.type), R.okIT(info, error))
+        GlobalWin.mainWinSend(TranslateChannelFactory.callbackName(info.type), R.failIT(info, error))
       })
   }
 

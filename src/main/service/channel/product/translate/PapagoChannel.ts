@@ -27,7 +27,7 @@ class PapagoChannel implements ITranslateInterface {
       .catch((err) => {
         GlobalWin.mainWinSend(
           TranslateChannelFactory.callbackName(info.type),
-          R.okIT(info, this.commonErrorExpand('Papago翻译事件', err))
+          R.failIT(info, this.commonErrorExpand('Papago翻译事件', err))
         )
       })
   }

@@ -22,7 +22,7 @@ class TranSmartChannel implements ITranslateInterface {
           const errMessage = this.getMsgByErrorCode(res['message'])
           GlobalWin.mainWinSend(
             TranslateChannelFactory.callbackName(info.type),
-            R.okIT(info, errMessage)
+            R.failIT(info, errMessage)
           )
           return
         }
@@ -34,7 +34,7 @@ class TranSmartChannel implements ITranslateInterface {
       .catch((err) => {
         GlobalWin.mainWinSend(
           TranslateChannelFactory.callbackName(info.type),
-          R.okIT(info, commonError('腾讯交互翻译(内置)', err))
+          R.failIT(info, commonError('腾讯交互翻译(内置)', err))
         )
       })
   }

@@ -52,6 +52,11 @@ class TranslateVo {
    */
   wfs!: Array<object>
 
+  /**
+   * 是否翻译失败 失败时 translateList 为失败原因
+   */
+  failed?: boolean
+
   constructor(translateList: string[] | string) {
     this.translateList = translateList
   }

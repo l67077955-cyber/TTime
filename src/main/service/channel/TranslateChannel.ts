@@ -50,7 +50,7 @@ ipcMain.handle('agent-api-translate-callback', (_event, res) => {
  * @param msg     回调消息内容
  */
 ipcMain.handle('api-translate-result-msg-callback-event', (_event, channel, info, msg) => {
-  GlobalWin.mainWinSend(TranslateChannelFactory.callbackName(channel), R.okIT(info, msg))
+  GlobalWin.mainWinSend(TranslateChannelFactory.callbackName(channel), R.failIT(info, msg))
 })
 
 /**

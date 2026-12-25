@@ -19,6 +19,7 @@ import './service/IpcMainHandle'
 import './service/ModelListFetch'
 import { injectWinAgent } from './utils/RequestUtil'
 import StoreService from './service/StoreService'
+import SelectionReplace from './service/SelectionReplace'
 import { YesNoEnum } from '../common/enums/YesNoEnum'
 
 // 解决使用 win.hide() 后再使用 win.show() 会引起窗口闪烁问题
@@ -160,6 +161,8 @@ app.whenReady().then(() => {
     optimizer.watchWindowShortcuts(window)
   })
   createWindow()
+  // 划词替换快捷键 默认关闭
+  SelectionReplace.init()
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
       createWindow()

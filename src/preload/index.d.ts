@@ -29,6 +29,9 @@ declare global {
     ttimeApiTranslateUse
     winFontSizeNotify
     winSizeUpdate
+    selectionReplaceStartEvent
+    selectionReplaceAbandonEvent
+    selectionReplaceResult
   }
 
   interface Window {

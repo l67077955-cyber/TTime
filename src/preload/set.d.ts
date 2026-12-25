@@ -26,6 +26,7 @@ declare global {
     winFontSizeNotify
     winShowEvent
     apiFetchModelList
+    updateSelectionReplace
   }
 
   interface Window {

@@ -324,6 +324,38 @@ const winSizeUpdate = (callback): void => {
   })
 }
 
+/**
+ * 划词替换 - 开始处理选中的文字
+ *
+ * @param callback 回调方法 参数为任务ID与选中的文字
+ */
+const selectionReplaceStartEvent = (callback): void => {
+  ipcRenderer.on('selection-replace-start', (_event, jobId, text) => {
+    callback(jobId, text)
+  })
+}
+
+/**
+ * 划词替换 - 放弃正在处理的任务
+ *
+ * @param callback 回调方法 参数为任务ID
+ */
+const selectionReplaceAbandonEvent = (callback): void => {
+  ipcRenderer.on('selection-replace-abandon', (_event, jobId) => {
+    callback(jobId)
+  })
+}
+
+/**
+ * 划词替换 - 返回处理结果
+ *
+ * @param jobId  任务ID
+ * @param result 处理结果
+ */
+const selectionReplaceResult = (jobId, result): void => {
+  ipcRenderer.invoke('selection-replace-result', jobId, result)
+}
+
 // Custom APIs for renderer
 const api = {
   ...common,
@@ -350,7 +382,10 @@ const api = {
   agentApiOcr,
   agentApiOcrCallback,
   winFontSizeNotify,
-  winSizeUpdate
+  winSizeUpdate,
+  selectionReplaceStartEvent,
+  selectionReplaceAbandonEvent,
+  selectionReplaceResult
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

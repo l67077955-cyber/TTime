@@ -19,7 +19,7 @@ class GoogleChannel extends TranslateAgent implements ITranslateAgentInterface {
     if (res.code === R.ERROR) {
       GlobalWin.mainWinSend(
         TranslateChannelFactory.callbackName(info.type),
-        R.okIT(info, GoogleChannel.commonErrorExpand(data))
+        R.failIT(info, GoogleChannel.commonErrorExpand(data))
       )
       return
     }

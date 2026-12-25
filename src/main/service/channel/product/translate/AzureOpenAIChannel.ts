@@ -25,32 +25,20 @@ class AzureOpenAIChannel extends TranslateAgent implements ITranslateAgentInterf
       // 如果error中带有error则表示为openai返回的异常
       if (isNotNull(error.error)) {
         const errorMsg = error.error.message
-        AzureOpenAIChannel.callbackEvent(
-          info,
-          OpenAIStatusEnum.END,
-          this.commonErrorExpand(errorMsg)
-        )
+        AzureOpenAIChannel.failEvent(info, this.commonErrorExpand(errorMsg))
         return
       }
       // 请求异常处理
       if (isNotNull(error)) {
         if ('Error: Failed to fetch'.indexOf(error) !== -1) {
           // 此处一般是代理不可用问题造成的
-          AzureOpenAIChannel.callbackEvent(
-            info,
-            OpenAIStatusEnum.END,
-            '当前网络异常，请检查代理是否可用'
-          )
+          AzureOpenAIChannel.failEvent(info, '当前网络异常，请检查代理是否可用')
           return
         }
-        AzureOpenAIChannel.callbackEvent(info, OpenAIStatusEnum.END, error)
+        AzureOpenAIChannel.failEvent(info, error)
         return
       }
-      AzureOpenAIChannel.callbackEvent(
-        info,
-        OpenAIStatusEnum.END,
-        '发生未知错误，如重复出现请查看日志或联系作者解决'
-      )
+      AzureOpenAIChannel.failEvent(info, '发生未知错误，如重复出现请查看日志或联系作者解决')
       return
     }
     // 开始或结束状态
@@ -78,6 +66,19 @@ class AzureOpenAIChannel extends TranslateAgent implements ITranslateAgentInterf
     GlobalWin.mainWinSend(
       TranslateChannelFactory.callbackName(info.type),
       R.okCIT(status, info, msg)
+    )
+  }
+
+  /**
+   * 翻译失败回调
+   *
+   * @param info 请求报文
+   * @param msg 失败原因
+   */
+  static failEvent(info, msg): void {
+    GlobalWin.mainWinSend(
+      TranslateChannelFactory.callbackName(info.type),
+      R.failCIT(OpenAIStatusEnum.END, info, msg)
     )
   }
 

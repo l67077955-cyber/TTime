@@ -197,13 +197,9 @@ class GlobalShortcutEvent {
   }
 
   /**
-   * 划词翻译快捷键
+   * 释放快捷键可能按住的按键 避免影响之后的模拟按键
    */
-  static translateChoice = (): void => {
-    if (GlobalShortcutEvent.isChoice) {
-      return
-    }
-    // 先释放按键
+  static releaseShortcutKeys(): void {
     uIOhook.keyToggle(UiohookKey.Ctrl, 'up')
     uIOhook.keyToggle(UiohookKey.CtrlRight, 'up')
     uIOhook.keyToggle(UiohookKey.Alt, 'up')
@@ -215,6 +211,17 @@ class GlobalShortcutEvent {
     uIOhook.keyToggle(UiohookKey.MetaRight, 'up')
     uIOhook.keyToggle(UiohookKey.Tab, 'up')
     uIOhook.keyToggle(UiohookKey.Escape, 'up')
+  }
+
+  /**
+   * 划词翻译快捷键
+   */
+  static translateChoice = (): void => {
+    if (GlobalShortcutEvent.isChoice) {
+      return
+    }
+    // 先释放按键
+    GlobalShortcutEvent.releaseShortcutKeys()
     GlobalShortcutEvent.isChoice = true
     const printSelectedText = (selectedText): void => {
       GlobalShortcutEvent.isChoice = false

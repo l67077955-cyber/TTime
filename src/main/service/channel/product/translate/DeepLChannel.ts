@@ -19,7 +19,7 @@ class DeepLChannel extends TranslateAgent implements ITranslateAgentInterface {
     if (res.code === R.ERROR) {
       GlobalWin.mainWinSend(
         TranslateChannelFactory.callbackName(info.type),
-        R.okIT(info, DeepLChannel.commonErrorExpand(data))
+        R.failIT(info, DeepLChannel.commonErrorExpand(data))
       )
       return
     }

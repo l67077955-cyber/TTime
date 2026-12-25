@@ -28,10 +28,13 @@ class BaiduChannel implements ITranslateInterface {
             data.push(transResult['dst'])
           })
         }
-        GlobalWin.mainWinSend(TranslateChannelFactory.callbackName(info.type), R.okIT(info, data))
+        GlobalWin.mainWinSend(
+          TranslateChannelFactory.callbackName(info.type),
+          isNull(errorCode) ? R.okIT(info, data) : R.failIT(info, data)
+        )
       })
       .catch((error) => {
-        GlobalWin.mainWinSend(TranslateChannelFactory.callbackName(info.type), R.okIT(info, error))
+        GlobalWin.mainWinSend(TranslateChannelFactory.callbackName(info.type), R.failIT(info, error))
       })
   }
 

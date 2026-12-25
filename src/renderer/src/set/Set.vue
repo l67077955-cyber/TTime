@@ -24,6 +24,9 @@
             <el-menu-item index="ttimeCustom">
               <span class="none-select">TTime 自定义</span>
             </el-menu-item>
+            <el-menu-item index="experimental">
+              <span class="none-select">实验性功能</span>
+            </el-menu-item>
             <el-menu-item index="networkSet">
               <span class="none-select">网络设置</span>
             </el-menu-item>
@@ -46,6 +49,7 @@
             <translate-history v-else-if="menuIndex === 'translateHistory'" />
             <translate-service-config v-else-if="menuIndex === 'translateServiceConfig'" />
             <t-time-custom v-else-if="menuIndex === 'ttimeCustom'" />
+            <experimental v-else-if="menuIndex === 'experimental'" />
             <network-set v-else-if="menuIndex === 'networkSet'" />
             <config-file v-else-if="menuIndex === 'configFile'" />
             <about v-else-if="menuIndex === 'about'" />
@@ -64,6 +68,7 @@ import ShortcutKey from './components/fun/ShortcutKey.vue'
 import TranslateHistory from './components/fun/TranslateHistory.vue'
 import TranslateServiceConfig from './components/fun/TranslateServiceConfig.vue'
 import TTimeCustom from './components/fun/TTimeCustom.vue'
+import Experimental from './components/fun/Experimental.vue'
 import NetworkSet from './components/fun/NetworkSet.vue'
 import ConfigFile from './components/fun/ConfigFile.vue'
 import About from './components/fun/About.vue'

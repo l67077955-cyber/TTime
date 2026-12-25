@@ -21,7 +21,10 @@ class TTimeChannel implements ITranslateInterface {
         } else {
           data = res['data']['translateList']
         }
-        GlobalWin.mainWinSend(TranslateChannelFactory.callbackName(info.type), R.okIT(info, data))
+        GlobalWin.mainWinSend(
+          TranslateChannelFactory.callbackName(info.type),
+          res['status'] === 200 ? R.okIT(info, data) : R.failIT(info, data)
+        )
       })
       .catch((error) => {
         log.error('[TTime翻译事件] - 异常报文 : ', error)
@@ -32,7 +35,7 @@ class TTimeChannel implements ITranslateInterface {
           errMessage
         })
 
-        GlobalWin.mainWinSend(TranslateChannelFactory.callbackName(info.type), R.okIT(info, '翻译请求失败'))
+        GlobalWin.mainWinSend(TranslateChannelFactory.callbackName(info.type), R.failIT(info, '翻译请求失败'))
       })
   }
 

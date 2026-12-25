@@ -18,7 +18,7 @@ class GoogleBuiltInChannel extends TranslateAgent implements ITranslateAgentInte
     const data = dataObj['response']
     const info = dataObj['request']
     if (res.code === R.ERROR) {
-      GlobalWin.mainWinSend(TranslateChannelFactory.callbackName(info.type), R.okIT(info, data))
+      GlobalWin.mainWinSend(TranslateChannelFactory.callbackName(info.type), R.failIT(info, data))
       return
     }
     log.info('[Google翻译(内置)事件] - 响应报文 : ', JSON.stringify(data))

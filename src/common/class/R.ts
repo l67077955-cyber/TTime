@@ -79,6 +79,19 @@ class R {
     return R.okCIT(R.SUCCESS, info, data)
   }
 
+  /**
+   * 翻译失败 失败原因会像译文一样显示在结果框 但不会被当作译文使用
+   */
+  static failCIT(code, info, reason: string[] | string): R {
+    const res = R.okCIT(code, info, reason)
+    ;(res.data as TranslateVo).failed = true
+    return res
+  }
+
+  static failIT(info, reason: string[] | string): R {
+    return R.failCIT(R.SUCCESS, info, reason)
+  }
+
   static okD(data: object): R {
     return new R(R.SUCCESS, '', data)
   }

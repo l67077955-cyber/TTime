@@ -32,7 +32,7 @@ class TencentCloudChannel implements ITranslateInterface {
         } else {
           msg = '未知错误 , 如重复出现 , 请联系开发者'
         }
-        GlobalWin.mainWinSend(TranslateChannelFactory.callbackName(info.type), R.okIT(info, msg))
+        GlobalWin.mainWinSend(TranslateChannelFactory.callbackName(info.type), R.failIT(info, msg))
       }
     )
   }

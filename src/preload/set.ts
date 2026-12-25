@@ -171,6 +171,16 @@ const apiFetchModelList = (requestUrl: string, appKey: string): Promise<R> => {
   return ipcRenderer.invoke('api-fetch-model-list', requestUrl, appKey)
 }
 
+/**
+ * 更新划词替换设置
+ *
+ * @param enabled     是否开启
+ * @param shortcutKey 快捷键
+ */
+const updateSelectionReplace = (enabled: boolean, shortcutKey: string): R => {
+  return ipcRenderer.sendSync('selection-replace-update', enabled, shortcutKey)
+}
+
 const api = {
   ...common,
   updateTranslateShortcutKeyEvent,
@@ -191,7 +201,8 @@ const api = {
   setWinFocusEvent,
   winFontSizeNotify,
   winShowEvent,
-  apiFetchModelList
+  apiFetchModelList,
+  updateSelectionReplace
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

@@ -229,6 +229,17 @@ class StoreService {
     if (!StoreService.configHas('copySnakeCaseResultStatus')) {
       StoreService.configSet('copySnakeCaseResultStatus', LoginStatusEnum.N)
     }
+    // 实验性功能 - 划词替换
+    if (!StoreService.configHas('selectionReplaceStatus')) {
+      StoreService.configSet('selectionReplaceStatus', YesNoEnum.N)
+    }
+    if (!StoreService.configHas('selectionReplaceShortcutKey')) {
+      StoreService.configSet('selectionReplaceShortcutKey', 'Alt + D')
+    }
+    // 实验性功能 - 自动复制翻译结果
+    if (!StoreService.configHas('autoCopyResultStatus')) {
+      StoreService.configSet('autoCopyResultStatus', YesNoEnum.N)
+    }
     app.whenReady().then(async () => {
       const translateShortcutKeyList = [
         { type: ShortcutKeyEnum.INPUT, shortcutKey: StoreService.configGet('inputShortcutKey') },

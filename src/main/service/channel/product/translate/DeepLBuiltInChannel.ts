@@ -19,7 +19,7 @@ class DeepLBuiltInChannel extends TranslateAgent implements ITranslateAgentInter
     if (res.code === R.ERROR) {
       GlobalWin.mainWinSend(
         TranslateChannelFactory.callbackName(info.type),
-        R.okIT(info, this.getMsgByErrorMsg(data))
+        R.failIT(info, this.getMsgByErrorMsg(data))
       )
       return
     }

@@ -23,7 +23,7 @@ class CaiYunChannel implements ITranslateInterface {
         if (isNull(text)) {
           GlobalWin.mainWinSend(
             TranslateChannelFactory.callbackName(info.type),
-            R.okIT(info, '翻译出现错误')
+            R.failIT(info, '翻译出现错误')
           )
           return
         }
@@ -33,7 +33,7 @@ class CaiYunChannel implements ITranslateInterface {
         const errInfo = commonError('彩云翻译事件', err)
         GlobalWin.mainWinSend(
           TranslateChannelFactory.callbackName(info.type),
-          R.okIT(info, this.getMsgByErrorCode(errInfo?.['message']))
+          R.failIT(info, this.getMsgByErrorCode(errInfo?.['message']))
         )
       })
   }

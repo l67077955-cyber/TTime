@@ -24,7 +24,7 @@ class VolcanoChannel implements ITranslateInterface {
         if (isNotNull(errorInfo)) {
           GlobalWin.mainWinSend(
             TranslateChannelFactory.callbackName(info.type),
-            R.okIT(info, this.getMsgByErrorCode(errorInfo))
+            R.failIT(info, this.getMsgByErrorCode(errorInfo))
           )
           return
         }
@@ -35,7 +35,7 @@ class VolcanoChannel implements ITranslateInterface {
         )
       })
       .catch((error) => {
-        GlobalWin.mainWinSend(TranslateChannelFactory.callbackName(info.type), R.okIT(info, error))
+        GlobalWin.mainWinSend(TranslateChannelFactory.callbackName(info.type), R.failIT(info, error))
       })
   }
 
